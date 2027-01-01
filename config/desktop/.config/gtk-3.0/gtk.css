@@ -1,4 +1,4 @@
-/* AetherOS hafif Windows-benzeri GTK 3 masaüstü CSS ayarları.
+/* AetherOS hafif Windows & macOS masaüstü GTK 3 CSS ayarları.
  * CPU/GPU yükü yaratacak bulanıklaştırma veya ağır animasyon içermez.
  */
 
@@ -8,7 +8,7 @@
 }
 
 .xfce4-panel button {
-    border-radius: 4px;
+    border-radius: 6px;
     margin: 3px 2px;
     padding: 0 8px;
     transition: none;
@@ -19,6 +19,28 @@
     border-bottom: 2px solid #60a5fa;
 }
 
+/* macOS düzenindeki ikinci panel (alt ortalanmış dock benzeri panel) */
+#XfcePanelWindow-2.xfce4-panel,
+.xfce4-panel#panel-2 {
+    background-color: rgba(24, 28, 38, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    margin-bottom: 6px;
+    padding: 2px 8px;
+}
+
+#XfcePanelWindow-2.xfce4-panel button,
+.xfce4-panel#panel-2 button {
+    border-radius: 10px;
+    margin: 4px 3px;
+    padding: 4px 6px;
+}
+
+#XfcePanelWindow-2.xfce4-panel button:hover,
+.xfce4-panel#panel-2 button:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
 #whiskermenu-button {
     font-weight: 600;
     padding: 0 12px;
@@ -26,5 +48,5 @@
 
 #whiskermenu-window {
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: 10px;
 }

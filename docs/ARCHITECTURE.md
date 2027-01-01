@@ -26,6 +26,7 @@ AetherOS, **Debian Stable (Bookworm)** ve **Xfce** tabanlı, son kullanıcının
 
 - **Alt Görev Çubuğu (`xfce4-panel.xml`)**: Ekranın altında 42 px yüksekliğinde koyu panel; solda **Başlat (Whisker Menu)**, sabitlenmiş **Dosyalar (Thunar)** ve **Tarayıcı (Firefox ESR)** simgeleri, ortada gruplanmış pencere düğmeleri, sağda sistem tepsisi, güç, saat ve en sağda **Masaüstünü Göster** düğmesi.
 - **Pencere Kontrolleri (`xfwm4.xml`)**: `O|HMC` düğme sırası (sağ üstte Küçült, Büyüt, Kapat) ve kenarlara sürükleyerek pencere yaslama (`tile_on_move`).
+- **Tek Tıkla Windows / macOS Profil Geçişi (`config/desktop/profiles/` & `apps/common/apply_layout.sh`)**: Ayarlar Merkezi > Görünüm sekmesinden ek dock yazılımı kurmadan Windows düzeni (`O|HMC`, tek alt panel) ile macOS düzeni (`CHM|`, üst ince sistem çubuğu + altta ortalanmış yuvarlak hatlı dock paneli) arasında geçiş yapılabilir.
 - **Kısayollar (`xfce4-keyboard-shortcuts.xml`)**:
   - `Super` (Windows tuşu): Başlat menüsü
   - `Win + E`: Dosya yöneticisi (`thunar`)
@@ -58,7 +59,7 @@ AetherOS, **Debian Stable (Bookworm)** ve **Xfce** tabanlı, son kullanıcının
 ## 5. Çift Kaynaklı Güncelleme Mimarisi (`apps/updater/`)
 
 - **Sistem Paketleri (APT)**: `apt list --upgradable` ile güvenlik ve Debian paket güncellemelerini okur; onay verildiğinde `pkexec` aracılığıyla `apt-get update && apt-get upgrade -y` komutunu çalıştırır (varsayılan olarak Dry-Run).
-- **AetherOS Bileşenleri (GitHub Releases)**: `https://api.github.com/repos/<sahip>/<depo>/releases/latest` uç noktasını sorgulayarak yerel `/etc/aetheros/version` (veya geliştirme ortamındaki `VERSION`) dosyasıyla karşılaştırır.
+- **AetherOS Bileşenleri (GitHub Releases)**: `https://api.github.com/repos/alimertkahyaoglu/AetherOS/releases/latest` uç noktasını sorgulayarak yerel `/etc/aetheros/version` (veya geliştirme ortamındaki `VERSION`) dosyasıyla karşılaştırır; henüz sürüm yayınlanmamışsa (HTTP 404) kullanıcıya bilgilendirici mesaj gösterir.
 
 ---
 

@@ -25,9 +25,11 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk  # noqa: E402
 
 from common.aetheros_core import (  # noqa: E402
+    APP_CONFIG_DIR,
     apply_aetheros_css,
     command_exists,
     get_aetheros_version,
+    is_linux,
     load_exe_settings,
     run_command_safe,
     save_exe_settings,
@@ -371,11 +373,64 @@ class SettingsCenterWindow(Gtk.Window):
     def _page_appearance(self) -> Gtk.Box:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.pack_start(
-            self._section_title("Görünüm", "Tema, görev çubuğu yüksekliği ve Windows düzeni"),
+            self._section_title(
+                "Görünüm",
+                "Masaüstü düzeni (Windows / macOS), tema ve görev çubuğu ayarları",
+            ),
             False,
             False,
             0,
         )
+
+        # Masaüstü Düzeni Kartı
+        layout_card = self._make_card()
+        layout_hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        layout_title = Gtk.Label(xalign=0)
+        layout_title.set_markup("<b>Masaüstü Düzeni</b>")
+        layout_hdr.pack_start(layout_title, True, True, 0)
+
+        active_layout = self._read_active_layout()
+        self.layout_badge = Gtk.Label(
+            label=f"Aktif: {'macOS Düzeni' if active_layout == 'macos' else 'Windows Düzeni'}"
+        )
+        self.layout_badge.get_style_context().add_class("aether-badge-info")
+        layout_hdr.pack_end(self.layout_badge, False, False, 0)
+        layout_card.pack_start(layout_hdr, False, False, 0)
+
+        layout_desc = Gtk.Label(
+            label=(
+                "Ekstra ağır dock uygulaması kurmadan tek tıkla Windows (alt görev çubuğu, sağ üst O|HMC) "
+                "veya macOS (üst menü barı, altta ortalanmış dock, sol üst CHM|) düzenine geçin."
+            ),
+            xalign=0,
+        )
+        layout_desc.set_line_wrap(True)
+        layout_desc.get_style_context().add_class("aether-subtitle")
+        layout_card.pack_start(layout_desc, False, False, 0)
+
+        btn_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        win_btn = Gtk.Button(label="Windows Düzeni")
+        win_btn.connect("clicked", lambda _b: self._apply_desktop_layout("windows"))
+        btn_row.pack_start(win_btn, True, True, 0)
+
+        mac_btn = Gtk.Button(label="macOS Düzeni")
+        mac_btn.connect("clicked", lambda _b: self._apply_desktop_layout("macos"))
+        btn_row.pack_start(mac_btn, True, True, 0)
+        layout_card.pack_start(btn_row, False, False, 0)
+
+        self.layout_log_view = Gtk.TextView()
+        self.layout_log_view.set_editable(False)
+        self.layout_log_view.set_monospace(True)
+        self.layout_log_view.set_wrap_mode(Gtk.WrapMode.WORD_CHAR)
+        self.layout_log_view.get_buffer().set_text(
+            "Bir düzen seçtiğinizde uygulanacak xfconf-query komutları burada görünür."
+        )
+        log_scroll = Gtk.ScrolledWindow()
+        log_scroll.set_min_content_height(110)
+        log_scroll.add(self.layout_log_view)
+        layout_card.pack_start(log_scroll, False, False, 0)
+        box.pack_start(layout_card, False, False, 0)
+
         card = self._make_card()
 
         theme_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
@@ -413,6 +468,62 @@ class SettingsCenterWindow(Gtk.Window):
         card.pack_start(panel_row, False, False, 0)
         box.pack_start(card, False, False, 0)
         return box
+
+    def _read_active_layout(self) -> str:
+        layout_file = APP_CONFIG_DIR / "layout.conf"
+        if layout_file.is_file():
+            val = layout_file.read_text(encoding="utf-8", errors="ignore").strip().lower()
+            if val in ("windows", "macos"):
+                return val
+        return "windows"
+
+    def _apply_desktop_layout(self, layout: str) -> None:
+        script = APPS_DIR / "common" / "apply_layout.sh"
+        effective_dry = self.dry_run or not is_linux() or not command_exists("xfconf-query")
+        cmd = ["bash", str(script)]
+        if effective_dry:
+            cmd.append("--dry-run")
+        cmd.append(layout)
+
+        if command_exists("bash") and is_linux():
+            code, out, err = run_command_safe(cmd, dry_run=False, timeout=20)
+            output_text = out if code == 0 else f"Hata ({code}): {err or out}"
+        else:
+            # Linux dışı geliştirme ortamlarında apply_layout.sh önizlemesini doğrudan üret
+            preview_cmds = (
+                [
+                    "[DRY-RUN] xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s \"O|HMC\"",
+                    "[DRY-RUN] xfconf-query -c xfwm4 -p /general/title_alignment -n -t string -s \"left\"",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-1/position -n -t string -s \"p=8;x=0;y=0\"",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t uint -s 42",
+                    "[DRY-RUN] xfce4-panel --restart",
+                ]
+                if layout == "windows"
+                else [
+                    "[DRY-RUN] xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s \"CHM|\"",
+                    "[DRY-RUN] xfconf-query -c xfwm4 -p /general/title_alignment -n -t string -s \"center\"",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels -n -a -t int -s 1 -t int -s 2",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-1/position -n -t string -s \"p=6;x=0;y=0\"",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t uint -s 28",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-2/position -n -t string -s \"p=10;x=0;y=0\"",
+                    "[DRY-RUN] xfconf-query -c xfce4-panel -p /panels/panel-2/size -n -t uint -s 52",
+                    "[DRY-RUN] xfce4-panel --restart",
+                ]
+            )
+            code = 0
+            output_text = "\n".join(preview_cmds)
+
+        self.layout_log_view.get_buffer().set_text(output_text)
+        label = "macOS Düzeni" if layout == "macos" else "Windows Düzeni"
+        if code == 0:
+            suffix = " (Önizleme)" if effective_dry else ""
+            self.layout_badge.set_text(f"Seçili: {label}{suffix}")
+            self._set_status(
+                f"{label} {'komutları önizlendi (Dry-Run)' if effective_dry else 'uygulandı'}."
+            )
+        else:
+            self._set_status(f"Düzen uygulanamadı: {output_text}")
 
     def _page_drivers(self) -> Gtk.Box:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)

@@ -52,6 +52,7 @@ class ReleaseCheckResult:
     has_update: bool
     release_url: str
     notes: str
+    no_release: bool = False
     error: str = ""
 
 
@@ -123,6 +124,15 @@ def check_github_release(repo: str, simulate: bool = False) -> ReleaseCheckResul
             notes=body,
         )
     except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return ReleaseCheckResult(
+                current_version=current,
+                latest_version=current,
+                has_update=False,
+                release_url=f"https://github.com/{repo}/releases",
+                notes=f"Henüz yayınlanmış bir sürüm yok, mevcut sürüm: {current}",
+                no_release=True,
+            )
         return ReleaseCheckResult(
             current_version=current,
             latest_version=current,
@@ -211,7 +221,7 @@ class UpdaterWindow(Gtk.Window):
         repo_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         repo_row.pack_start(Gtk.Label(label="GitHub Deposu:", xalign=0), False, False, 0)
         self.repo_entry = Gtk.Entry()
-        self.repo_entry.set_text(str(self.config.get("github_repo", "aetheros-linux/aetheros")))
+        self.repo_entry.set_text(str(self.config.get("github_repo", "alimertkahyaoglu/AetherOS")))
         repo_row.pack_start(self.repo_entry, True, True, 0)
         save_repo_btn = Gtk.Button(label="Kaydet")
         save_repo_btn.connect("clicked", self._on_save_repo)
@@ -323,6 +333,11 @@ class UpdaterWindow(Gtk.Window):
         if gh_res.error:
             self.gh_badge.set_text("Çevrimdışı / Bilgi Yok")
             self.gh_details.set_text(f"{gh_res.error} (Mevcut sürüm: {gh_res.current_version})")
+        elif gh_res.no_release:
+            self.gh_badge.set_text("Henüz Sürüm Yok")
+            self.gh_details.set_text(
+                f"Henüz yayınlanmış bir sürüm yok, mevcut sürüm: {gh_res.current_version}"
+            )
         elif gh_res.has_update:
             self.gh_badge.set_text(f"Yeni Sürüm: v{gh_res.latest_version}")
             self.gh_details.set_text(

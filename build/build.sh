@@ -43,12 +43,14 @@ stage_rootfs_overlay() {
         "${includes_dir}/etc/skel" \
         "${includes_dir}/etc/aetheros" \
         "${includes_dir}/opt/aetheros/apps" \
+        "${includes_dir}/opt/aetheros/profiles" \
         "${includes_dir}/usr/local/bin" \
         "${includes_dir}/usr/share/applications" \
         "${includes_dir}/usr/share/mime/packages"
 
-    # Varsayılan kullanıcı dotfiles (/etc/skel)
+    # Varsayılan kullanıcı dotfiles (/etc/skel) ve masaüstü profilleri
     cp -a "${REPO_ROOT}/config/desktop/." "${includes_dir}/etc/skel/"
+    cp -a "${REPO_ROOT}/config/desktop/profiles/." "${includes_dir}/opt/aetheros/profiles/"
 
     # MIME ve .desktop tanımları
     cp -a "${REPO_ROOT}/config/mime/aetheros-exe.xml" "${includes_dir}/usr/share/mime/packages/"

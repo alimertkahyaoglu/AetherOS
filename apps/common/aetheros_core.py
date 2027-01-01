@@ -23,7 +23,7 @@ DEFAULT_EXE_SETTINGS: dict[str, Any] = {
 }
 
 DEFAULT_UPDATER_CONFIG: dict[str, Any] = {
-    "github_repo": "aetheros-linux/aetheros",
+    "github_repo": "alimertkahyaoglu/AetherOS",
     "check_apt": True,
     "check_github": True,
 }
