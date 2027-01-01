@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Gereksiz arka plan servislerini devre dışı bırakır ve sistem içi
+# kaynak tüketimini minimumda tutar.
+
+log() {
+    printf '[AetherOS Hook: services] %s\n' "$*"
+}
+
+disable_unit_if_exists() {
+    local unit="$1"
+    if systemctl list-unit-files --type=service --type=timer 2>/dev/null | grep -q "^${unit}"; then
+        log "Devre dışı bırakılıyor: ${unit}"
+        systemctl disable "${unit}" || true
+        systemctl mask "${unit}" || true
+    fi
+}
+
+log "Arka plan indeksleme, otomatik zamanlayıcı ve gereksiz servisler kapatılıyor..."
+
+# APT arka plan zamanlayıcıları (RAM/CPU ani sıçramalarını engeller; güncelleme AetherOS Updater ile yapılır)
+disable_unit_if_exists "apt-daily.timer"
+disable_unit_if_exists "apt-daily.service"
+disable_unit_if_exists "apt-daily-upgrade.timer"
+disable_unit_if_exists "apt-daily-upgrade.service"
+
+# Hücresel modem ve mDNS keşif servisleri (ihtiyaç yoksa RAM tasarrufu)
+disable_unit_if_exists "ModemManager.service"
+disable_unit_if_exists "avahi-daemon.service"
+disable_unit_if_exists "avahi-daemon.socket"
+
+# Dosya indeksleme / telemetri kalıntılarını engelle
+rm -rf /etc/xdg/autostart/tracker* /etc/xdg/autostart/geoclue* 2>/dev/null || true
+
+# Systemd journald boyutunu düşük RAM dostu seviyede sınırla
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/99-aetheros-size.conf <<'EOF'
+[Journal]
+SystemMaxUse=32M
+RuntimeMaxUse=16M
+EOF
+
+# MIME veritabanını ve desktop cache'i güncelle
+if command -v update-mime-database >/dev/null 2>&1; then
+    update-mime-database /usr/share/mime || true
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database /usr/share/applications || true
+fi
+
+log "Sistem optimizasyon hook'u tamamlandı."

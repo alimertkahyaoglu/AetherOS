@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Sürücü Yöneticisi
+Name[en]=AetherOS Driver Manager
+Comment=Ekran kartı ve Wi-Fi donanımları için eksik sürücüleri algılayın
+Exec=aetheros-driver-manager
+Icon=preferences-desktop-display
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

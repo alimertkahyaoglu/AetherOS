@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Güncelleme Yöneticisi
+Name[en]=AetherOS Updater
+Comment=Sistem paketlerini ve AetherOS bileşenlerini güncelleyin
+Exec=aetheros-updater
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

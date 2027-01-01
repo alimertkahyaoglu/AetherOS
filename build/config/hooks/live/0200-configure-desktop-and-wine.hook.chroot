@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Wine 32-bit uyumluluğu ve LightDM Windows benzeri varsayılan yapılandırma.
+
+log() {
+    printf '[AetherOS Hook: desktop-wine] %s\n' "$*"
+}
+
+if command -v dpkg >/dev/null 2>&1; then
+    dpkg --add-architecture i386 || true
+fi
+
+# LightDM GTK Greeter için sade, karanlık modern görünüm
+if [[ -d /etc/lightdm ]]; then
+    cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
+[greeter]
+theme-name=Adwaita-dark
+icon-theme-name=Adwaita
+font-name=Sans 10
+xft-antialias=true
+xft-hintstyle=hintslight
+xft-rgba=rgb
+background=#111827
+default-user-image=#avatar-default
+indicators=~host;~spacer;~clock;~spacer;~session;~power
+clock-format=%H:%M - %d.%m.%Y
+EOF
+fi
+
+# AetherOS sistem kimliği
+cat > /etc/aetheros-release <<'EOF'
+NAME="AetherOS"
+BASE="Debian GNU/Linux 12 (bookworm)"
+DESKTOP="Xfce (Windows Layout)"
+EOF
+
+log "Masaüstü ve Wine temel yapılandırması tamamlandı."

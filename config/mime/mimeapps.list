@@ -1,0 +1,5 @@
+[Default Applications]
+application/x-ms-dos-executable=aetheros-exe-runner.desktop
+application/x-dosexec=aetheros-exe-runner.desktop
+application/vnd.microsoft.portable-executable=aetheros-exe-runner.desktop
+application/x-msi=aetheros-exe-runner.desktop

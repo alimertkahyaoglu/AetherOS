@@ -1,0 +1,35 @@
+# ==============================================================================
+# AetherOS Minimal Paket Listesi (Debian Stable / Bookworm)
+# Not: auto/config içinde --apt-recommends false aktiftir; böylece gereksiz
+# bağımlılıklar ve arka plan servisleri sisteme dahil edilmez.
+# ==============================================================================
+
+# --- Çekirdek Masaüstü ve Giriş Yöneticisi ---
+xfce4
+xfce4-whiskermenu-plugin
+lightdm
+lightdm-gtk-greeter
+network-manager-gnome
+thunar
+firefox-esr
+
+# --- Windows Uygulama Uyumluluğu (.exe / .msi) ---
+wine
+winetricks
+
+# --- Donanım Algılama ve AetherOS GTK 3 Araçları ---
+pciutils
+usbutils
+python3-gi
+gir1.2-gtk-3.0
+
+# --- Canlı Sistem ve Temel X11 Başlatma Gereksinimleri ---
+live-boot
+xserver-xorg
+x11-xserver-utils
+sudo
+ca-certificates
+policykit-1
+xfce4-power-manager
+pulseaudio
+pavucontrol

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Windows Uygulama Başlatıcısı
+Name[en]=Windows Application Runner
+Comment=Windows (.exe / .msi) uygulamalarını doğrudan çalıştırın
+Exec=aetheros-exe-runner %f
+Icon=application-x-ms-dos-executable
+Terminal=false
+Categories=System;Utility;
+MimeType=application/x-ms-dos-executable;application/x-dosexec;application/vnd.microsoft.portable-executable;application/x-msi;
+StartupNotify=true

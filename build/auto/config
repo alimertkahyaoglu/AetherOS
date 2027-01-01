@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Debian live-build auto/config scripti
+# Minimal paket kurulumu için apt-recommends kapalı tutulur.
+
+lb config noauto \
+    --mode debian \
+    --distribution bookworm \
+    --architectures amd64 \
+    --linux-flavours amd64 \
+    --archive-areas "main contrib non-free non-free-firmware" \
+    --apt-recommends false \
+    --apt-indices false \
+    --memtest none \
+    --iso-application "AetherOS" \
+    --iso-publisher "AetherOS Project" \
+    --iso-volume "AETHEROS_LIVE" \
+    --bootappend-live "boot=live components quiet splash locales=tr_TR.UTF-8 keyboard-layouts=tr" \
+    --debian-installer none \
+    "${@}"

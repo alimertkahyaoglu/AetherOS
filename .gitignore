@@ -1,0 +1,10 @@
+dist/
+build/.build/
+build/cache/
+build/chroot/
+build/binary/
+build/*.iso
+build/*.log
+__pycache__/
+*.pyc
+.pytest_cache/
